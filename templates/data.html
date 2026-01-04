@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Data Survei</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+      .badge-keterangan {
+        display: inline-block;
+        width: 180px;
+        text-align: center;
+        padding: 0.7em;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Data Survei Kepuasan Pengguna</h2>
+        <a href="/admin" class="btn btn-secondary">Kembali ke Dashboard</a>
+      </div>
+
+      <div class="alert alert-info text-center">
+        <strong>Keterangan Skala Kepuasan:</strong><br />
+        1 = Sangat Tidak Puas | 2 = Tidak Puas | 3 = Cukup | 4 = Puas | 5 = Sangat Puas
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered align-middle text-center">
+          <thead class="table-dark">
+            <tr>
+              <th>No</th>
+              <th>ID</th>
+              <th>Nilai Kepuasan</th>
+              <th>Keterangan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in data %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ row[0] }}</td>
+              <td>{{ row[1] }}</td>
+              <td>
+                {% if row[1] == 1 %}
+                <span class="badge bg-danger badge-keterangan">Sangat Tidak Puas</span>
+                {% elif row[1] == 2 %}
+                <span class="badge bg-warning text-dark badge-keterangan">Tidak Puas</span>
+                {% elif row[1] == 3 %}
+                <span class="badge bg-secondary badge-keterangan">Cukup</span>
+                {% elif row[1] == 4 %}
+                <span class="badge bg-success badge-keterangan">Puas</span>
+                {% elif row[1] == 5 %}
+                <span class="badge bg-primary badge-keterangan">Sangat Puas</span>
+                {% endif %}
+              </td>
+              <td>
+                <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#hapusModal" onclick="setHapusId({{ row[0] }})">Hapus</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======== HAPUS ======== -->
+    <div class="modal fade" id="hapusModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Konfirmasi Hapus Data</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body text-center">
+            <p class="fs-5 mb-2">Apakah Anda yakin ingin menghapus data survei ini?</p>
+            <p class="text-muted mb-0">Data yang dihapus tidak dapat dikembalikan.</p>
+          </div>
+
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <form id="formHapus" method="POST">
+              <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== MODAL SUKSES ======== -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title">Berhasil</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body text-center">
+            <p class="fs-5 mb-0">✅ Data survei <strong>berhasil dihapus</strong></p>
+          </div>
+
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function setHapusId(id) {
+        document.getElementById("formHapus").action = `/hapus/${id}`;
+      }
+
+      // 🔥 TAMPILKAN MODAL SUKSES JIKA ADA FLASH MESSAGE
+      document.addEventListener("DOMContentLoaded", function () {
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% if category == "success" %}
+                const successModal = new bootstrap.Modal(
+                  document.getElementById("successModal")
+                );
+                successModal.show();
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      });
+    </script>
+  </body>
+</html>
